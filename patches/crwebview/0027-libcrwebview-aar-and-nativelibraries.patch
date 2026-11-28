@@ -1,0 +1,30 @@
+# Package libcrwebview.so into the main AAR and load it via NativeLibraries.
+# System.loadLibrary("webviewchromium_plat_support") is a system library and
+# must stay unchanged. preloadInZygote() / LibraryLoader already iterate
+# NativeLibraries.LIBRARIES.
+#
+# Apply from src/android_webview/crwebview/ after 0020-0026.
+diff --git a/BUILD.gn b/BUILD.gn
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -191,7 +191,7 @@
+ 
+   #generate_final_jni = true
+   #shared_resources = true
+-  native_libraries = [ "$root_build_dir/libwebviewchromium.so" ]
++  native_libraries = [ "$root_build_dir/libcrwebview.so" ]
+   # android_sdk_version = "35"
+ 
+   # The aar should only include weblayer files. The client will provide the
+diff --git a/java/src/org/chromium/build/NativeLibraries.java b/java/src/org/chromium/build/NativeLibraries.java
+--- a/java/src/org/chromium/build/NativeLibraries.java
++++ b/java/src/org/chromium/build/NativeLibraries.java
+@@ -16,7 +16,7 @@
+ 
+     // This is the list of native libraries to be loaded (in the correct order)
+     // by LibraryLoader.java.
+-    public static final String[] LIBRARIES = {"webviewchromium"};
++    public static final String[] LIBRARIES = {"crwebview"};
+ 
+     public static final int sCpuFamily = CPU_FAMILY_ARM;
+ 

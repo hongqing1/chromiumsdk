@@ -20,7 +20,7 @@ Self-built embeddable Chromium WebView AARs for YXT Android (API 26+, GLES / Tex
 - `patches/crwebview/` — local edits on top of crwebview `88f8fc85` (Android 8 / GLES / TextureView / ScopedAllowBlockingForTesting / BuildConfig / QueryRenderMode↔g_use_vulkan)
 - `scripts/` — `watch_ninja.sh`, `finish_when_aar.sh`, `supervisor.sh`, plus `bin/python3*` + `python-fix/sitecustomize.py` (PY3_PROTO isolation)
 - `packaging/` — res AAR + verify scripts (no huge `_build` / `_repack` dirs)
-- `docs/` — pin files, short STATUS, full 自编译方案（步骤内嵌实编修正；§12 仅历史索引）, BUILD_PITFALLS（索引）
+- `docs/` — pin files, short STATUS, [`docs/COMPILE_LOG.md`](docs/COMPILE_LOG.md)（每次内核编译加了什么，再编译前必看）, full 自编译方案（步骤内嵌实编修正；§12 仅历史索引）, BUILD_PITFALLS（索引）
 
 ## What is NOT in this repo
 

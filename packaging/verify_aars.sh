@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT=/workspace/crwebview-132
 ART=$ROOT/artifacts
 VER=132.0.6834.165
-MAIN=$ART/crwebview-${VER}.aar
+MAIN=${MAIN:-$ART/crwebview-${VER}-libcrwebview.aar}
 RES=$ART/crwebview-res-${VER}.aar
 TMP=$ROOT/packaging/_verify
 rm -rf "$TMP"; mkdir -p "$TMP/main" "$TMP/res"
@@ -34,14 +34,21 @@ check test -d "$TMP/main/assets/stored-locales"
 # no R.class in main
 if find "$TMP/main/classes" -path '*/R.class' | grep -q .; then echo FAIL: R.class in main; find "$TMP/main/classes" -path '*/R.class'; fail=1; else echo OK: no R in main; fi
 if grep -roa 'drawWebViewFunctor STEP' "$TMP/main/classes" >/dev/null; then echo FAIL: debug log string; fail=1; else echo OK: no STEP log; fi
-# RELR
-SO=$(find "$TMP/main/jni" -name 'libwebviewchromium.so' | head -1)
+# native lib name + SONAME + RELR + no plat_support NEEDED
+SO=$(find "$TMP/main/jni" -name 'libcrwebview.so' | head -1)
 if [[ -n "$SO" ]]; then
-  READELF=$(command -v llvm-readelf || command -v readelf)
-  if $READELF -d "$SO" 2>/dev/null | grep -E 'RELR|ANDROID_RELR'; then echo FAIL: RELR present; fail=1; else echo OK: no RELR; fi
+  READELF=$(command -v llvm-readelf || command -v readelf || echo /workspace/crwebview-132/src/third_party/llvm-build/Release+Asserts/bin/llvm-readelf)
+  DYN=$($READELF -d "$SO" 2>/dev/null || true)
+  echo "$DYN" | grep -q 'SONAME.*\[libcrwebview\.so\]' && echo OK: SONAME libcrwebview.so || { echo FAIL: SONAME not libcrwebview.so; echo "$DYN"; fail=1; }
+  if echo "$DYN" | grep -E 'RELR|ANDROID_RELR'; then echo FAIL: RELR present; fail=1; else echo OK: no RELR; fi
+  if echo "$DYN" | grep -q 'plat_support'; then echo FAIL: NEEDED plat_support; fail=1; else echo OK: no plat_support NEEDED; fi
 else
-  echo FAIL: no libwebviewchromium.so; fail=1
+  echo FAIL: no libcrwebview.so; fail=1
 fi
+if find "$TMP/main/jni" -name 'libwebviewchromium.so' | grep -q .; then echo FAIL: old libwebviewchromium.so still packed; fail=1; else echo OK: no libwebviewchromium.so in AAR; fi
+# NativeLibraries.LIBRARIES
+javap -c -p "$TMP/main/classes/org/chromium/build/NativeLibraries.class" > "$TMP/nativelibs.txt" || true
+if grep -q 'crwebview' "$TMP/nativelibs.txt" && ! grep -q 'webviewchromium' "$TMP/nativelibs.txt"; then echo OK: NativeLibraries LIBRARIES=crwebview; else echo FAIL: NativeLibraries LIBRARIES; cat "$TMP/nativelibs.txt"; fail=1; fi
 
 echo "=== Res AAR ==="
 unzip -q -o "$RES" -d "$TMP/res"

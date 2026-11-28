@@ -30,6 +30,7 @@ git apply patches/chromium/0011-glue-webkit-glue-java-path.patch
 git apply patches/chromium/0012-color-data-fallthrough.patch
 git apply patches/chromium/0013-data-directory-suffix.patch
 git apply patches/chromium/0014-awinit-mydrawfunctor-import.patch
+git apply patches/chromium/0015-libcrwebview-output-name.patch
 ```
 
 ## 3. This kit’s crwebview-tree patches (`patches/crwebview/`, from `src/android_webview/crwebview/`)
@@ -44,8 +45,11 @@ git apply /path/to/kit/patches/crwebview/0023-mydrawfunctor-gles-default.patch
 git apply /path/to/kit/patches/crwebview/0024-webview-delegate-wrapper.patch
 git apply /path/to/kit/patches/crwebview/0025-buildconfig.patch
 git apply /path/to/kit/patches/crwebview/0026-allocator-query-render-mode-gles.patch
+git apply /path/to/kit/patches/crwebview/0027-libcrwebview-aar-and-nativelibraries.patch
 ```
 
-`0026` makes `QueryRenderMode()` honor `g_use_vulkan` (default **false** → `AW_DRAW_FN_RENDER_MODE_OPENGL_ES`), matching the test shell. Without it, Java `USE_VULKAN=false` / `SetDrawFnUseVulkan(false)` still leaves `AwDrawFnImpl::IsUsingVulkan()` true and GpuInit `CHECK`s on Vulkan.
+`0026` makes `QueryRenderMode()` honor `g_use_vulkan` (default **false** → `AW_DRAW_FN_RENDER_MODE_OPENGL_ES`), matching the test shell. 
+`0015` + `0027` rename the embedded kernel library from `libwebviewchromium.so` to `libcrwebview.so` (output name, SONAME, AAR jni path, and `NativeLibraries.LIBRARIES`). This avoids colliding with the system WebView `libwebviewchromium.so` when `libwebviewchromium_plat_support.so` is loaded in-process. Do **not** rename `System.loadLibrary("webviewchromium_plat_support")`.
+Without it, Java `USE_VULKAN=false` / `SetDrawFnUseVulkan(false)` still leaves `AwDrawFnImpl::IsUsingVulkan()` true and GpuInit `CHECK`s on Vulkan.
 
 Do **not** re-apply stock 001/002/003 after the layout-realign patches.

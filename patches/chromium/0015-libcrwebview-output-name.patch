@@ -1,0 +1,19 @@
+# Rename standalone WebView shared library output/SONAME to libcrwebview.so.
+# Keep the GN target name libwebviewchromium so existing deps stay unchanged.
+# output_name is forwarded through shared_library_with_jni -> native_with_jni
+# to the shared_library; gcc_toolchain solink then uses
+# -Wl,-soname="libcrwebview.so".
+#
+# Apply from Chromium src/ after 0010-0014.
+diff --git a/android_webview/BUILD.gn b/android_webview/BUILD.gn
+--- a/android_webview/BUILD.gn
++++ b/android_webview/BUILD.gn
+@@ -428,7 +428,8 @@ template("libwebviewchromium_tmpl") {
+   }
+ }
+ 
+ libwebviewchromium_tmpl("libwebviewchromium") {
++  output_name = "crwebview"
+ }
+ 
+ # This template is used to define WebView's alternate-ABI libraries, which are

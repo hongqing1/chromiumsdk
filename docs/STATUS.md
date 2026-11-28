@@ -4,6 +4,8 @@
 **Pin:** 132.0.6834.165 / crwebview 88f8fc85
 **Updated:** 2026-11-02 Asia/Shanghai（§12.18 dat STORED；§12.19 预热已本地移除；kit tip after 2913d38（docs sync 未推），tag 仍 839e9e1）
 
+每次内核编译的增量与产物记录见 [`docs/COMPILE_LOG.md`](COMPILE_LOG.md)，再编译前先看，编完追加一条。
+
 ## Artifacts (GitHub Release v132.0.6834.165-arm64)
 
 | File | Size | Notes |
