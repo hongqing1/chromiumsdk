@@ -4,8 +4,9 @@
 
 - 源码树：`/workspace/crwebview-132`（`src` pin `132.0.6834.165` / `ae52d8c4c0bfd24c42595d7d168e1a267e99183b`）
 - 重建 kit：`/workspace/chromiumsdk-132-kit`，以及 Windows `C:\Users\plaso\CursorBak\chromium132-validation\chromiumsdk`
-- 当前文档基线提交：[`0cbdceb`](https://github.com/hongqing1/chromiumsdk/commit/0cbdceb1df7777e04ae479ea46370f068d4c3fae)
-- 发布页：[v132.0.6834.165-arm64](https://github.com/hongqing1/chromiumsdk/releases/tag/v132.0.6834.165-arm64)
+- 当前文档基线提交：kit 分支 `v132.0.6834.165-arm64`（含 libcrwebview SONAME 补丁与本次发布记录）。旧发布 tag 仍指向 [`839e9e1`](https://github.com/hongqing1/chromiumsdk/commit/839e9e164fa50ebc511ab84a8d094d7ac0cbe8cc)，未移动。
+- 发布页（新版本，保留旧包）：[v132.0.6834.165.1-arm64](https://github.com/hongqing1/chromiumsdk/releases/tag/v132.0.6834.165.1-arm64)
+- 上一版发布页（official+ThinLTO，`libwebviewchromium.so`）：[v132.0.6834.165-arm64](https://github.com/hongqing1/chromiumsdk/releases/tag/v132.0.6834.165-arm64)
 - 历史踩坑索引仍在 `docs/自编译Chromium内核方案.md` §12；本文件只记「每一次编译加了啥」。
 
 ## 以后再编译必须保留（除非单独写明要改）
@@ -96,9 +97,13 @@ enable_resource_allowlist_generation = false
 
 中间有过 Java overlay、多进程、隐私开关、预热和 `noCompress dat` 等应用/适配层改动，后来已回到 `0cbdceb` 基线。那些**不是**内核重编，不能当成下一轮 GN 或 so 的来源。低风险模块裁剪已评估收益很小，决定不做。
 
-### 2026-11-28 进行中：so 改名为 `libcrwebview.so`（改 SONAME）
+### 2026-11-28：so 改名为 `libcrwebview.so`（改 SONAME）
 
-- 相对当前基线新增/改动（只这些）：把 so 的输出名和 `DT_SONAME` 从 `libwebviewchromium.so` 改成 `libcrwebview.so`；AAR 里 `NativeLibraries`、`WebViewChromiumFactoryProvider` 的 `System.loadLibrary("webviewchromium")` 改成新名字。目的是避免和应用进程里系统 WebView 的 `libwebviewchromium_plat_support.so` 抢同一份 `libwebviewchromium.so`（例如支付宝 H5 收银台）。
-- 明确没改：GN 开关、补丁功能集、PGO、MULTI_PROCESS、模块裁剪、资源 AAR、应用侧代码。只改 APK 文件名不够，必须改 SONAME 后重编。
-- 编译方式：`src/out/crwebview_arm64` 已不在，只能全量重编；源码树仍在，不必重新拉 132 源码。
-- 主 AAR / so：编完后在本条补路径、大小、SHA-256，以及新的 SONAME 和 `loadLibrary` 核对。先不替换课包、不发 Release。
+- 相对上一版新增/改动：相对 kit 基线 `0cbdceb` / official+ThinLTO 主 AAR，只改内核库名。GN 目标仍叫 `libwebviewchromium`，但 `output_name = "crwebview"`，产出 so 的文件名和 `DT_SONAME` 都是 `libcrwebview.so`。AAR 打包路径改为 `$root_build_dir/libcrwebview.so`；`NativeLibraries.LIBRARIES` 改为 `{"crwebview"}`（`preloadInZygote()` / `LibraryLoader` 按这个数组 `System.loadLibrary`，没有另写死的 `System.loadLibrary("webviewchromium")`）。新增 kit 补丁 `chromium/0015`、`crwebview/0027`，并更新了 `packaging/verify_aars.sh`。
+- 明确没改：GN 开关（仍是 official + 默认 ThinLTO，`chrome_pgo_phase=0`，`enable_resource_allowlist_generation=false`）；`System.loadLibrary("webviewchromium_plat_support")` 保持原样（系统库，不能改名）；功能补丁集、PGO、MULTI_PROCESS、模块裁剪、资源 AAR、应用侧代码。课包未替换。旧 Release 已保留，本条产物另发为 `v132.0.6834.165.1-arm64`。
+- 编译方式：全量；源码树 `/workspace/crwebview-132`（pin `132.0.6834.165` / `ae52d8c4c0`）；out 目录 `/workspace/crwebview-132/crwebview_arm64`（不用 `src/out/...`，避免箱子清理名为 out 的目录）。
+- 版本号：`132.0.6834.165.1`（Chromium pin 仍是 132.0.6834.165，本地修订 `.1`）。发布 tag / Release：`v132.0.6834.165.1-arm64`。旧版 `v132.0.6834.165-arm64` 与 `crwebview-132.0.6834.165.aar` 原样保留，未覆盖、未移动 tag。
+- 主 AAR：发布文件名 `crwebview-132.0.6834.165.1.aar`（与本地 `/workspace/crwebview-132/artifacts/crwebview-132.0.6834.165-libcrwebview.aar` 内容相同），82902307 字节，SHA-256 `b70019aa54afef1c9360f09f642aa7ea875ef35ffce83e8f2761a3d2ac12b956`。
+- so：`libcrwebview.so`，`DT_SONAME`=`libcrwebview.so`，156895600 字节，SHA-256 `36a7cc6d744b817afe56ea68d4defa765cb262a459bc0bcb6d0a5af18cb8007d`。RELR=no；NEEDED 含 plat_support=no。NativeLibraries.LIBRARIES 已是 crwebview。
+- 资源 AAR：未改（仍是 `artifacts/crwebview-res-132.0.6834.165.aar`）。
+- 备注：`icudtl.dat`、`resources.pak`、`chrome_100_percent.pak`、`snapshot_blob_64.bin` 以及 81 个语言 pak 在主 AAR 中均为 STORED（注入脚本 `zip -0` assets）。`packaging/verify_aars.sh` 已通过：文件名和 `DT_SONAME` 都是 `libcrwebview.so`，`NativeLibraries.LIBRARIES={"crwebview"}`，`System.loadLibrary("webviewchromium_plat_support")` 未改，AAR 内无 `libwebviewchromium.so`，无 RELR。已发布的基线主 AAR `artifacts/crwebview-132.0.6834.165.aar`（82943728 字节，SHA-256 `509925b359c05c3993c482e65c5f6c89db3fe8149c76c050dfcf916db116c49c`）未覆盖。语言包比基线少 2 个伪区域 `ar-XB.pak` / `en-XA.pak`（本次 out 未生成，未从旧包回填）。编译过程：develop 因缺 host `gperf` 多次失败后停手；16:12 从 `[3288/32373]` 续编；16:49 host `color_data.o` 因 gperf 3.2 fallthrough 失败，已打 kit `0012` 并清理生成文件后于 16:51 续编；17:24–17:25 在 15Gi 无 swap 上 `-j6` 编大型 blink TU（`local_dom_window.o` / `local_frame_mojo_handler.o`）被 OOM 杀掉，17:27 起改为 `-j2` 增量续编至 2026-11-29 03:47 出包。已于 2026-11-30 作为新版本 `v132.0.6834.165.1-arm64` 推送到 GitHub 并发布 Release，未覆盖、未移动旧 tag/Release `v132.0.6834.165-arm64`。仍不替换课包。

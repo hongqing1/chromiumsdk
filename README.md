@@ -8,9 +8,9 @@ Self-built embeddable Chromium WebView AARs for YXT Android (API 26+, GLES / Tex
 | crwebview pin | **88f8fc85** (`docs/CRWEBVIEW_PIN.txt`, upstream [wuruxu/crwebview](https://github.com/wuruxu/crwebview)) |
 | Out dir | `src/out/crwebview_arm64` |
 | GN args | `gn/args.gn` |
-| Release AARs | [v132.0.6834.165-arm64](https://github.com/hongqing1/chromiumsdk/releases/tag/v132.0.6834.165-arm64) |
+| Release AARs | 新版本 [v132.0.6834.165.1-arm64](https://github.com/hongqing1/chromiumsdk/releases/tag/v132.0.6834.165.1-arm64)（`libcrwebview.so`）；上一版 [v132.0.6834.165-arm64](https://github.com/hongqing1/chromiumsdk/releases/tag/v132.0.6834.165-arm64) 仍保留 |
 
-**State:** OFFICIAL_THINLTO_PUBLISHED (2026-11-02 Asia/Shanghai). Main AAR official+ThinLTO **82943728** + res **~409K**; kit tip after **2913d38** (local docs sync unpushed), tag still **839e9e1**. See `docs/STATUS.md`.
+**State:** LIBCRWEBVIEW_132.0.6834.165.1 published (2026-11-30 Asia/Shanghai). New main AAR official+ThinLTO **82902307** (`libcrwebview.so`, tag `v132.0.6834.165.1-arm64`); previous official+ThinLTO **82943728** (`libwebviewchromium.so`, tag `v132.0.6834.165-arm64` at **839e9e1**) kept unchanged. See `docs/STATUS.md`.
 
 ## What is in this branch
 
